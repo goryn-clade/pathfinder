@@ -485,7 +485,7 @@ define([
 
             let rallyDialog = bootbox.dialog({
                 message: content,
-                title: 'Set rally point in "' + system.getSystemInfo( ['alias'] ) + '"',
+                title: 'Set rally point in "' + Util.htmlEncode(system.getSystemInfo( ['alias'] )) + '"',
                 buttons: {
                     close: {
                         label: 'cancel',
@@ -555,7 +555,9 @@ define([
                 let systemName = deleteSystem.data('name');
                 let systemAlias = deleteSystem.getSystemInfo( ['alias'] );
 
-                let systemNameStr = (systemName === systemAlias) ? '"' + systemName + '"' : '"' + systemAlias + '" (' + systemName + ')';
+                let systemNameStr = (systemName === systemAlias) ?
+                    '"' + Util.htmlEncode(systemName) + '"' :
+                    '"' + Util.htmlEncode(systemAlias) + '" (' + Util.htmlEncode(systemName) + ')';
                 systemNameStr = '<span class="txt-color txt-color-warning">' + systemNameStr + '</span>';
                 msg = 'Delete system ' + systemNameStr + ' and all its connections?';
             }else{

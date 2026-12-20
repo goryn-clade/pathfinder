@@ -1435,8 +1435,8 @@ define([
                     currentLocationData.id !== this._systemData.systemId
                 ){
                     let systemNameStr = (this._systemData.name === this._systemData.alias) ?
-                        '"' + this._systemData.name + '"' :
-                        '"' + this._systemData.alias + '" (' + this._systemData.name + ')';
+                        '"' + Util.htmlEncode(this._systemData.name) + '"' :
+                        '"' + Util.htmlEncode(this._systemData.alias) + '" (' + Util.htmlEncode(this._systemData.name) + ')';
                     systemNameStr = '<span class="txt-color txt-color-warning">' + systemNameStr + '</span>';
 
                     let msg = 'Update signatures in ' + systemNameStr + ' ? This is not your current location, "' + currentLocationData.name + '" !';
