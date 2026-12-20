@@ -452,10 +452,12 @@ define([
                         class: [config.systemSec, secClass].join(' '),
                         text: secText
                     }),
-                    // System name is editable
+                    // System name is editable. X-editable reads its start value from the element text,
+                    // so the name is shown and edited exactly as saved
                     $('<span>', {
                         class: systemHeadClasses.join(' '),
-                    }).attr('data-value', systemName),
+                        text: systemName
+                    }),
                     // System users count
                     $('<span>', {
                         class: [config.systemHeadCounterClass, Util.config.popoverTriggerClass].join(' ')
