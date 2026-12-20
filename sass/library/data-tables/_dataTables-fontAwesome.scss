@@ -31,10 +31,12 @@ table.dataTable thead th.sorting:after {
 }
 table.dataTable thead th.sorting_asc:after {
   content: "\f0de";
+  font-size: 1em; // DataTables >= 1.13 keeps the "sorting" class on sorted columns
   color: colors.$green;
 }
 table.dataTable thead th.sorting_desc:after {
   content: "\f0dd";
+  font-size: 1em;
   color: colors.$green;
 }
 

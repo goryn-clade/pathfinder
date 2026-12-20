@@ -240,7 +240,7 @@ html[data-theme] {
     background-color: var(--pf-surface-darker);
   }
   // DataTables group rows
-  .dtrg-group td {
+  .dtrg-group th {
     background-color: var(--pf-surface-dark) !important;
     color: var(--pf-text-muted) !important;
   }

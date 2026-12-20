@@ -4,12 +4,12 @@ table.dataTable tr.dtrg-group {
   background-color: rgba(colors.$gray-darker, 0.4);
 }
 
-table.dataTable tr.dtrg-group.dtrg-level-0 td {
+table.dataTable tr.dtrg-group.dtrg-level-0 th {
   font-weight: bold;
 }
 
-table.dataTable tr.dtrg-group.dtrg-level-1 td,
-table.dataTable tr.dtrg-group.dtrg-level-2 td {
+table.dataTable tr.dtrg-group.dtrg-level-1 th,
+table.dataTable tr.dtrg-group.dtrg-level-2 th {
   background-color: #f0f0f0;
   padding-top: 0.25em;
   padding-bottom: 0.25em;
@@ -17,6 +17,6 @@ table.dataTable tr.dtrg-group.dtrg-level-2 td {
   font-size: 0.9em;
 }
 
-table.dataTable tr.dtrg-group.dtrg-level-2 td {
+table.dataTable tr.dtrg-group.dtrg-level-2 th {
   background-color: #f3f3f3;
 }
