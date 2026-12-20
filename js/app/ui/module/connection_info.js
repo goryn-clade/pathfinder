@@ -383,7 +383,7 @@ define([
                             }).attr('colspan', 2).append(
                                 $('<span>', {
                                     class: 'pf-link',
-                                    html: connectionData.sourceAlias + '&nbsp;&nbsp;'
+                                    html: Util.htmlEncode(connectionData.sourceAlias) + '&nbsp;&nbsp;'
                                 }).on('click', function(){
                                     Util.triggerMenuAction(Util.getMapModule().getActiveMap(), 'SelectSystem', {systemId: connectionData.source});
                                 }),
@@ -398,7 +398,7 @@ define([
                                 }),
                                 $('<span>', {
                                     class: 'pf-link',
-                                    html: '&nbsp;&nbsp;' + connectionData.targetAlias
+                                    html: '&nbsp;&nbsp;' + Util.htmlEncode(connectionData.targetAlias)
                                 }).on('click', function(){
                                     Util.triggerMenuAction(Util.getMapModule().getActiveMap(), 'SelectSystem', {systemId: connectionData.target});
                                 })
