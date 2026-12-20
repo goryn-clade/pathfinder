@@ -26,7 +26,7 @@ requirejs.config({
         setup: './app/setup',                                           // initial start "setup page" view
         admin: './app/admin',                                           // initial start "admin page" view
 
-        jquery: 'lib/jquery-3.4.1.min',                                 // v3.4.1   jQuery
+        jquery: 'lib/jquery-3.8.0.min',                                 // v3.8.0   jQuery
         bootstrap: 'lib/bootstrap.min',                                 // v3.3.0   Bootstrap js code - http://getbootstrap.com/javascript
         text: 'lib/requirejs/text',                                     // v2.0.12  A RequireJS/AMD loader plugin for loading text resources.
         mustache: 'lib/mustache.min',                                   // v3.0.1   Javascript template engine - http://mustache.github.io
