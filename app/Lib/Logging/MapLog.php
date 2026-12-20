@@ -81,6 +81,19 @@ class MapLog extends AbstractCharacterLog {
     }
 
     /**
+     * object name is user input -> clean it like changed values in formatData()
+     * @param array<string, mixed> $data
+     * @return LogInterface
+     */
+    #[\Override]
+    public function setTempData(array $data) : LogInterface {
+        if(isset($data['objName']) && is_string($data['objName'])){
+            $data['objName'] = $this->f3->clean($data['objName']);
+        }
+        return parent::setTempData($data);
+    }
+
+    /**
      * @return array<string, mixed>
      */
     #[\Override]

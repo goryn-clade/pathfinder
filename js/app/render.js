@@ -62,9 +62,11 @@ define(['jquery', 'mustache'], ($, Mustache) => {
             return tabs + data;
         };
 
+        let escapeHtml = str => String(str).split('&').join('&amp;').split('<').join('&lt;').split('>').join('&gt;');
+
         let formatLiteral = function(literal, quote, comma, indent, isArray, style){
             if(typeof literal === 'string')
-                literal = literal.split('<').join('&lt;').split('>').join('&gt;');
+                literal = escapeHtml(literal);
             let str = '<span class="' + style + '">' + quote + literal + quote + comma + '</span>';
             if(isArray) str = getRow(indent, str);
             return str;
@@ -114,7 +116,7 @@ define(['jquery', 'mustache'], ($, Mustache) => {
                 if(obj === null){
                     html += formatLiteral('null', '', comma, indent, isArray, 'pf-code-Null');
                 }else if(obj.constructor === dateObj.constructor){
-                    html += formatLiteral('new Date(' + obj.getTime() + ') &lt;' + obj.toLocaleString('en-GB') + '&gt;', '', comma, indent, isArray, 'pf-code-Date');
+                    html += formatLiteral('new Date(' + obj.getTime() + ') <' + obj.toLocaleString('en-GB') + '>', '', comma, indent, isArray, 'pf-code-Date');
                 }else if(obj.constructor === regexpObj.constructor){
                     html += formatLiteral('new RegExp(' + obj + ')', '', comma, indent, isArray, 'RegExp');
                 }else{
@@ -130,7 +132,7 @@ define(['jquery', 'mustache'], ($, Mustache) => {
                         for(let prop in obj){
                             if(obj.hasOwnProperty(prop)){
                                 let quote = quoteKeys ? '"' : '';
-                                html += getRow(indent + 1, '<span class="pf-code-PropertyName">' + quote + prop + quote + '</span>: ' + highlight(obj[prop], indent + 1, ++j < numProps, false, true));
+                                html += getRow(indent + 1, '<span class="pf-code-PropertyName">' + quote + escapeHtml(prop) + quote + '</span>: ' + highlight(obj[prop], indent + 1, ++j < numProps, false, true));
                             }
                         }
                         clpsHtml = isCollapsible ? '</span>' : '';

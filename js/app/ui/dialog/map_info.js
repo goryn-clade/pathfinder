@@ -1124,7 +1124,7 @@ define([
                                 if(Util.getObjVal(row, 'context.tag')){
                                     className += row.context.tag;
                                 }
-                                value = '<span class="txt-color ' + className + '">' + value + '</span>';
+                                value = '<span class="txt-color ' + className + '">' + Util.htmlEncode(String(value || '')) + '</span>';
                             }
                             return value;
                         }
@@ -1155,7 +1155,7 @@ define([
                         _: function(data, type, row, meta){
                             let value = data;
                             if(type === 'display'){
-                                value += '&nbsp;' + getIconForInformationWindow();
+                                value = Util.htmlEncode(String(value || '')) + '&nbsp;' + getIconForInformationWindow();
                             }
                             return value;
                         }
@@ -1171,7 +1171,10 @@ define([
                     targets: 7,
                     title: 'context',
                     className: [config.tableCellEllipsisClass].join(' '),
-                    data: 'context.data.formatted'
+                    data: 'context.data.formatted',
+                    render: {
+                        _: (data, type, row, meta) => (type === 'display') ? Util.htmlEncode(String(data || '')) : data
+                    }
                 },{
                     targets: 8,
                     title: '<i class="fas fa-code text-right"></i>',
