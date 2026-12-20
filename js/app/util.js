@@ -1417,6 +1417,43 @@ define([
     };
 
     /**
+     * extend the HTML sanitizer whitelist of the "Tooltip", "Popover" and "Confirmation" plugins
+     * -> Bootstrap sanitizes all tooltip/popover templates and HTML content (since v3.4.1)
+     * -> popovers use tables, <kbd> and some data-* attributes, which the default whitelist removes
+     * -> confirmation templates need the button data-* attributes and checkbox forms
+     * -> runs once, when this module loads (login page confirmation, too)
+     */
+    let initDefaultSanitizerConfig = () => {
+        let addToWhiteList = (whiteList, additions) => {
+            for(let [tagName, attributes] of Object.entries(additions)){
+                whiteList[tagName] = (whiteList[tagName] || []).concat(attributes);
+            }
+            return whiteList;
+        };
+
+        // tooltip and popover DEFAULTS share this object -> extend it in place
+        let whiteList = addToWhiteList($.fn.tooltip.Constructor.DEFAULTS.whiteList, {
+            '*': ['title'],
+            a: ['data-method', 'data-character-id', 'data-tab-id', 'data-name', 'data-systemid'],
+            kbd: [],
+            table: [],
+            thead: [],
+            tbody: [],
+            tr: [],
+            th: [],
+            td: []
+        });
+
+        // confirmation gets its own copy -> form elements only in confirmation popovers
+        $.fn.confirmation.Constructor.DEFAULTS.whiteList = addToWhiteList(Object.assign({}, whiteList), {
+            a: ['data-apply', 'data-dismiss'],
+            form: [],
+            label: [],
+            input: ['type', 'name', 'value', 'checked']
+        });
+    };
+
+    /**
      * set default configuration for "Tooltip" plugin
      * @param containerEl
      */
@@ -3815,6 +3852,9 @@ define([
         }
         return '';
     };
+
+    // before any tooltip/popover is created
+    initDefaultSanitizerConfig();
 
     return {
         config: config,

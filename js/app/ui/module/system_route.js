@@ -876,7 +876,8 @@ define([
                 elements.on('shown.bs.popover', function(){
                     let popoverRoot = $(this);
 
-                    popoverRoot.data('bs.popover').tip().find('a').on('click', function(){
+                    popoverRoot.data('bs.popover').tip().find('a').on('click', function(e){
+                        e.preventDefault();
                         // hint: "data" attributes should be in lower case!
                         let systemData = {
                             id: $(this).data('systemid'),
