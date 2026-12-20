@@ -387,6 +387,10 @@ define([
                     $.ajax({
                         url: popoverElement.attr('popup-ajax'),
                         success: function(data){
+                            // popover destroyed meanwhile (e.g. module closed) -> Bootstrap >= 3.4 nulls $element
+                            if(!popover.$element){
+                                return;
+                            }
                             popover.options.content = Util.getSystemsInfoTable(data.systemsData);
                             // reopen popover (new content size)
                             popover.show();
