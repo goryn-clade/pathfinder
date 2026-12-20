@@ -485,7 +485,7 @@ define([
                         saveBtn: context => {
                             let ui = $.summernote.ui;
                             let button = ui.button({
-                                contents: '<i class="fas fa-fw fa-check"/>',
+                                contents: '<i class="fas fa-fw fa-check"></i>',
                                 container: 'body',
                                 className: ['btn-success', 'btn-save'],
                                 click: e => {

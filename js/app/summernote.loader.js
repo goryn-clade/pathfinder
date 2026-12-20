@@ -66,7 +66,7 @@ define([
                 // add button
                 context.memo('button.discardBtn', () => {
                     let button = ui.button({
-                        contents: '<i class="fas fa-fw fa-ban"/>',
+                        contents: '<i class="fas fa-fw fa-ban"></i>',
                         container: 'body',
                         click: function(){
                             // show confirmation dialog
