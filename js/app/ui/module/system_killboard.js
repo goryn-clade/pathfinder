@@ -888,6 +888,16 @@ define([
         }
 
         /**
+         * read the Retry-After header (seconds) of a response in ms
+         * @param resp
+         * @returns {number} 0 if missing or invalid
+         */
+        static getRetryAfterMs(resp){
+            let seconds = parseInt(resp.headers.get('Retry-After'), 10);
+            return seconds > 0 ? Math.min(seconds, 600) * 1000 : 0;
+        }
+
+        /**
          * single iteration of the R2Z2 poll loop
          */
         static async pollNext(){
@@ -979,7 +989,9 @@ define([
                 }
 
                 if(!resp.ok){
-                    throw new Error(`R2Z2 ${resp.status}`);
+                    let err = new Error(`R2Z2 ${resp.status}`);
+                    err.retryAfterMs = SystemKillboardModule.getRetryAfterMs(resp);
+                    throw err;
                 }
 
                 SystemKillboardModule.pollConsecutive404s = 0;
@@ -1033,6 +1045,8 @@ define([
                 // exponential backoff: 10s → 20s → 40s → 60s max
                 let errCount = Math.min(SystemKillboardModule.pollConsecutiveErrors, 3);
                 let delay = Math.min(60000, 10000 * Math.pow(2, errCount));
+                // never poll faster than the server asked (Retry-After on 503)
+                delay = Math.max(delay, e.retryAfterMs || 0);
                 SystemKillboardModule.pollTimer = setTimeout(() => {
                     SystemKillboardModule.wsStatus = 2;
                     SystemKillboardModule.wsSubscribtions.forEach(s => s.updateWsStatus());
@@ -1064,7 +1078,9 @@ define([
                     return;
                 }
                 if(!seqResp.ok){
-                    throw new Error(`sequence.json: ${seqResp.status}`);
+                    let err = new Error(`sequence.json: ${seqResp.status}`);
+                    err.retryAfterMs = SystemKillboardModule.getRetryAfterMs(seqResp);
+                    throw err;
                 }
                 let seqData = await seqResp.json();
                 SystemKillboardModule.pollSequenceId = seqData.sequence;
@@ -1076,8 +1092,8 @@ define([
                 SystemKillboardModule.pollActive = false;
                 SystemKillboardModule.wsStatus = 3;
                 SystemKillboardModule.wsSubscribtions.forEach(s => s.updateWsStatus());
-                // retry after 30s
-                SystemKillboardModule.pollTimer = setTimeout(() => SystemKillboardModule.initPoller(), 30000);
+                // retry after 30s, or later if the server sent Retry-After
+                SystemKillboardModule.pollTimer = setTimeout(() => SystemKillboardModule.initPoller(), Math.max(30000, e.retryAfterMs || 0));
             }
         }
 
