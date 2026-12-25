@@ -840,7 +840,10 @@ define([
                     case 'mapOptions':
                         // payload is mapConfig
                         let hasRightMapDelete = MapUtil.checkRight('map_delete', payload);
-                        document.getElementById(Util.config.menuButtonMapDeleteId).classList.toggle('disabled', !hasRightMapDelete);
+                        let deleteBtn = document.getElementById(Util.config.menuButtonMapDeleteId);
+                        deleteBtn.classList.toggle('disabled', !hasRightMapDelete);
+                        // only the map owner may delete (hint only, the server checks again)
+                        deleteBtn.classList.toggle('hidden', !MapUtil.isMapOwner(payload));
 
                         // active map -> remove loading classes
                         [...buttonGroup].forEach(button => button.classList.remove('loading'));
