@@ -196,10 +196,14 @@ class Route extends AbstractRestController {
                 }
 
                 if(!empty($filterData['excludeTypes'])){
-                    $excludeTypes = array_values(array_intersect(
-                        array_map(strval(...), (array)$filterData['excludeTypes']),
-                        Pathfinder\ConnectionModel::getConnectionTypeAllowlist()
-                    ));
+                    // merge with the EOL exclusions above, do not replace them
+                    $excludeTypes = array_values(array_unique(array_merge(
+                        $excludeTypes,
+                        array_intersect(
+                            array_map(strval(...), (array)$filterData['excludeTypes']),
+                            Pathfinder\ConnectionModel::getConnectionTypeAllowlist()
+                        )
+                    )));
                 }
             }
 
