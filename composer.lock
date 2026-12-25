@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "4888714e5ce22fc04992465f00981382",
+    "content-hash": "6908548a7d75ebe0605e7942665e2058",
     "packages": [
         {
             "name": "bcosca/fatfree-core",
@@ -779,7 +779,7 @@
         },
         {
             "name": "goryn-clade/pathfinder_esi",
-            "version": "v3.0.2-beta.2",
+            "version": "v3.0.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/goryn-clade/pathfinder_esi.git",
@@ -821,7 +821,7 @@
             "description": "ESI API library for Pathfinder",
             "homepage": "https://github.com/goryn-clade/pathfinder_esi",
             "support": {
-                "source": "https://github.com/goryn-clade/pathfinder_esi/tree/v3.0.2-beta.2",
+                "source": "https://github.com/goryn-clade/pathfinder_esi/tree/v3.0.2",
                 "issues": "https://github.com/goryn-clade/pathfinder_esi/issues"
             },
             "time": "2026-10-29T08:18:50+00:00"
@@ -3113,7 +3113,6 @@
     "aliases": [],
     "minimum-stability": "beta",
     "stability-flags": {
-        "goryn-clade/pathfinder_esi": 10,
         "ikkez/f3-cortex": 20,
         "phpcompatibility/php-compatibility": 15
     },
