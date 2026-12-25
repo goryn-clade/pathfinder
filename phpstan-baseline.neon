@@ -7,24 +7,6 @@ parameters:
 			path: app/Controller/AccessController.php
 
 		-
-			message: '#^Call to an undefined method DB\\CortexCollection\|Exodus4D\\Pathfinder\\Model\\Pathfinder\\MapModel\:\:erase\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Controller/Admin.php
-
-		-
-			message: '#^Call to an undefined method DB\\CortexCollection\|Exodus4D\\Pathfinder\\Model\\Pathfinder\\MapModel\:\:save\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Controller/Admin.php
-
-		-
-			message: '#^Call to an undefined method DB\\CortexCollection\|Exodus4D\\Pathfinder\\Model\\Pathfinder\\MapModel\:\:setActive\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Controller/Admin.php
-
-		-
 			message: '#^Cannot access property \$_id on int\.$#'
 			identifier: property.nonObject
 			count: 1
@@ -33,7 +15,7 @@ parameters:
 		-
 			message: '#^Cannot access property \$name on int\.$#'
 			identifier: property.nonObject
-			count: 5
+			count: 4
 			path: app/Controller/Admin.php
 
 		-
@@ -57,12 +39,6 @@ parameters:
 		-
 			message: '#^Method Exodus4D\\Pathfinder\\Controller\\Admin\:\:dispatch\(\) has parameter \$params with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
-			count: 1
-			path: app/Controller/Admin.php
-
-		-
-			message: '#^Method Exodus4D\\Pathfinder\\Controller\\Admin\:\:filterValidMaps\(\) should return array\<DB\\CortexCollection\|Exodus4D\\Pathfinder\\Model\\Pathfinder\\MapModel\> but returns array\<string, mixed\>\|DB\\CortexCollection\.$#'
-			identifier: return.type
 			count: 1
 			path: app/Controller/Admin.php
 
@@ -3255,7 +3231,7 @@ parameters:
 		-
 			message: '#^Access to an undefined property Exodus4D\\Pathfinder\\Model\\Pathfinder\\MapModel\:\:\$createdCharacterId\.$#'
 			identifier: property.notFound
-			count: 2
+			count: 1
 			path: app/Model/Pathfinder/MapModel.php
 
 		-
@@ -3386,18 +3362,6 @@ parameters:
 
 		-
 			message: '#^Call to an undefined method Exodus4D\\Pathfinder\\Lib\\Logging\\LogInterface\:\:logActivity\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Model/Pathfinder/MapModel.php
-
-		-
-			message: '#^Call to an undefined method object\:\:getAlliance\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Model/Pathfinder/MapModel.php
-
-		-
-			message: '#^Call to an undefined method object\:\:getCorporation\(\)\.$#'
 			identifier: method.notFound
 			count: 1
 			path: app/Model/Pathfinder/MapModel.php

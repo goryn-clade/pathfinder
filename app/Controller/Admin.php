@@ -362,19 +362,29 @@ class Admin extends Controller{
 
     /**
      * checks whether a $character has admin access rights for $mapId
+     * -> SUPER admins: any map
+     * -> CORPORATION admins: corporation and alliance maps their corporation owns (MapModel::isOwnedBy()),
+     *    not maps only shared with it, and no private maps. Also needs the map_delete right for the map type
+     *    (alliance maps: SUPER only, see CharacterModel::hasMapRight())
      * @param CharacterModel $character
      * @param int $mapId
-     * @return \DB\CortexCollection[]|MapModel[]
+     * @return MapModel[]
      */
-    protected function filterValidMaps(CharacterModel $character, int $mapId) {
+    protected function filterValidMaps(CharacterModel $character, int $mapId) : array {
         $maps = [];
-        if($character->roleId->name === 'SUPER'){
-            if($filterMaps = MapModel::getAll([$mapId], ['addInactive' => true])){
-                $maps = $filterMaps;
-            }
-        }else{
-            if($corporation = $character->getCorporation()){
-                $maps = $corporation->getMaps($mapId, ['addInactive' => true, 'ignoreMapCount' => true]);
+        if($filterMaps = MapModel::getAll([$mapId], ['addInactive' => true])){
+            foreach($filterMaps as $map){
+                /** @var MapModel $map */
+                if(
+                    $character->getRoleName() === 'SUPER' ||
+                    (
+                        !$map->isPrivate() &&
+                        $map->isOwnedBy($character) &&
+                        $character->hasMapRight((int)$map->get('typeId', true), 'map_delete')
+                    )
+                ){
+                    $maps[] = $map;
+                }
             }
         }
 
@@ -443,7 +453,13 @@ class Admin extends Controller{
         $corporations = $this->getAccessibleCorporations($character);
         foreach($corporations as $corporation){
             if($maps = $corporation->getMaps(null, ['addInactive' => true, 'ignoreMapCount' => true])){
-                $data->corpMaps[$corporation->name] = $maps;
+                // CORPORATION admins: only maps their corp owns (maps shared with it cannot be changed here)
+                if($character->getRoleName() !== 'SUPER'){
+                    $maps = array_values(array_filter($maps, fn(MapModel $map) => $map->isOwnedBy($character)));
+                }
+                if($maps){
+                    $data->corpMaps[$corporation->name] = $maps;
+                }
             }
         }
 

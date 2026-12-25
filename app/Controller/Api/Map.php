@@ -461,6 +461,8 @@ class Map extends Controller\AccessController {
             $map->copyfrom($mapDataConfig, ['name', 'icon', 'position', 'locked', 'rallyUpdated', 'rallyPoke']);
             $map->typeId = $mapType;
             $map->scopeId = $mapScope;
+            // the importing character's corp/alliance owns an imported corp/alliance map
+            $map->setOwner($activeCharacter->getMapOwner((int)$mapType->_id));
             if(!$map->save($activeCharacter) || $map->dry()){
                 $this->throwImportValidationError('map', $map->getErrors(), 'Map not valid');
             }

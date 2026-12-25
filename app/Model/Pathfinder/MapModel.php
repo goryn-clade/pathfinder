@@ -79,6 +79,28 @@ class MapModel extends AbstractMapTrackingModel {
             'validate' => 'notDry',
             'activity-log' => true
         ],
+        'ownerCorporationId' => [
+            'type' => Schema::DT_INT,
+            'index' => true,
+            'belongs-to-one' => \Exodus4D\Pathfinder\Model\Pathfinder\CorporationModel::class,
+            'constraint' => [
+                [
+                    'table' => 'corporation',
+                    'on-delete' => 'SET NULL'
+                ]
+            ]
+        ],
+        'ownerAllianceId' => [
+            'type' => Schema::DT_INT,
+            'index' => true,
+            'belongs-to-one' => \Exodus4D\Pathfinder\Model\Pathfinder\AllianceModel::class,
+            'constraint' => [
+                [
+                    'table' => 'alliance',
+                    'on-delete' => 'SET NULL'
+                ]
+            ]
+        ],
         'name' => [
             'type' => Schema::DT_VARCHAR128,
             'nullable' => false,
@@ -927,39 +949,75 @@ class MapModel extends AbstractMapTrackingModel {
     }
 
     /**
-     * checks whether a character belongs to the map owner
-     * -> owner is the map creator (private map), or the creator's current corporation/alliance
-     * -> no creator, or the owner no longer has access -> no owner, every character with access counts as owner
+     * set the owner of a corporation or alliance map
+     * -> called when the map is created or its type changes
+     * -> private maps have no owner field (the creator owns them)
+     * @param CharacterModel|CorporationModel|AllianceModel|null $owner
+     */
+    public function setOwner(CharacterModel|CorporationModel|AllianceModel|null $owner) : void {
+        $this->set('ownerCorporationId', ($this->isCorporation() && $owner instanceof CorporationModel) ? $owner : null);
+        $this->set('ownerAllianceId', ($this->isAlliance() && $owner instanceof AllianceModel) ? $owner : null);
+    }
+
+    /**
+     * get the stored owner of a corporation or alliance map
+     * @return CorporationModel|AllianceModel|null
+     */
+    public function getOwner() : CorporationModel|AllianceModel|null {
+        $owner = null;
+        if($this->isCorporation()){
+            $owner = $this->get('ownerCorporationId');
+        }elseif($this->isAlliance()){
+            $owner = $this->get('ownerAllianceId');
+        }
+        return ($owner instanceof CorporationModel || $owner instanceof AllianceModel) ? $owner : null;
+    }
+
+    /**
+     * checks whether a character may act as the map owner (delete the map, change sharing or type)
+     * -> SUPER admins: every map
+     * -> private map: the creator. No creator, or the creator no longer has access -> every character with access
+     * -> corporation map: CORPORATION admins whose current corporation is the owner corporation
+     * -> alliance map: CORPORATION admins whose current corporation is the executor of the owner alliance
+     * -> no owner stored (or no executor) -> SUPER admins only
      * @param CharacterModel $characterModel
      * @return bool
      */
     public function isOwnedBy(CharacterModel $characterModel) : bool {
-        $creator = $this->createdCharacterId;
-        if(!$this->valid() || !is_object($creator)){
+        if(!$this->valid()){
+            return false;
+        }
+
+        $roleName = $characterModel->getRoleName();
+        if($roleName === 'SUPER'){
             return true;
         }
 
         if($this->isPrivate()){
-            $owner = $creator;
-            $own = $characterModel;
-            $accessIds = array_map(fn(CharacterModel $character) => $character->_id, $this->getCharacters());
-        }elseif($this->isCorporation()){
-            $owner = $creator->getCorporation();
-            $own = $characterModel->getCorporation();
-            $accessIds = array_keys($this->getCorporations());
-        }elseif($this->isAlliance()){
-            $owner = $creator->getAlliance();
-            $own = $characterModel->getAlliance();
-            $accessIds = array_map(fn(AllianceModel $alliance) => $alliance->_id, $this->getAlliances());
+            $creator = $this->get('createdCharacterId');
+            if(!$creator instanceof CharacterModel){
+                return true;
+            }
+            $accessIds = array_map(fn(CharacterModel $character) => (int)$character->_id, $this->getCharacters());
+            if(!in_array((int)$creator->_id, $accessIds, true)){
+                return true;
+            }
+            return (int)$characterModel->_id === (int)$creator->_id;
+        }
+
+        if($roleName !== 'CORPORATION' || !($corporation = $characterModel->getCorporation())){
+            return false;
+        }
+
+        if($this->isCorporation()){
+            $ownerCorporationId = (int)$this->get('ownerCorporationId', true);
+        }elseif($this->isAlliance() && ($alliance = $this->getOwner()) instanceof AllianceModel){
+            $ownerCorporationId = (int)$alliance->getExecutorCorporationId();
         }else{
             return false;
         }
 
-        if(!$owner || !in_array((int)$owner->_id, array_map(intval(...), $accessIds), true)){
-            return true;
-        }
-
-        return $own && (int)$own->_id === (int)$owner->_id;
+        return $ownerCorporationId && $ownerCorporationId === (int)$corporation->_id;
     }
 
     /**

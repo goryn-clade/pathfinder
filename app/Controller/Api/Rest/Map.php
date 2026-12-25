@@ -127,7 +127,7 @@ class Map extends AbstractRestController {
             $map->getById($mapId);
             if($map->hasAccess($activeCharacter)){
                 $typeId = (int)$map->get('typeId', true);
-                // shared map -> only the owner (creator, or creator's corp/alliance) may change sharing or type
+                // shared map -> only the owner (see MapModel::isOwnedBy()) may change sharing or type
                 $isOwner = $map->isOwnedBy($activeCharacter);
                 $canUpdate = $activeCharacter->hasMapRight($typeId, 'map_update');
                 $canShare = $isOwner && $activeCharacter->hasMapRight($typeId, 'map_share');
@@ -185,7 +185,7 @@ class Map extends AbstractRestController {
             $map->getById($mapId);
 
             if($map->hasAccess($activeCharacter)){
-                // only the owner (creator, or creator's corp/alliance) may delete -> shared parties may not
+                // only the owner (see MapModel::isOwnedBy()) may delete -> shared parties may not
                 // check if character has delete right for map type
                 if(
                     $map->isOwnedBy($activeCharacter) &&
@@ -229,15 +229,24 @@ class Map extends AbstractRestController {
 
         $map->setData($mapData);
         $typeChange = $map->changed('typeId');
+        if($isNew || $typeChange){
+            // the character's own corp/alliance owns the map from now on (checked above)
+            $map->setOwner($activeCharacter?->getMapOwner((int)$map->get('typeId', true)));
+        }
         $map->save($activeCharacter);
+
+        // no stored owner (map from before owners were stored) and the character has no access of its own
+        // (e.g. a SUPER admin from another corp) -> leave access unchanged, the character's corp/alliance must not become primary
+        $keepAccess = !$isNew && !$typeChange && !$map->isPrivate() && !$map->getOwner() &&
+            !($activeCharacter && $map->hasAccess($activeCharacter));
 
         // access ids for $setMapAccess(): new map or type change -> owner only,
         // no share right or no share data sent -> null (access unchanged)
-        $getAccessIds = function(Pathfinder\AbstractPathfinderModel $primaryModel, string $key) use ($isNew, $typeChange, $canShare, $mapData) : ?array {
+        $getAccessIds = function(Pathfinder\AbstractPathfinderModel $primaryModel, string $key) use ($isNew, $typeChange, $canShare, $keepAccess, $mapData) : ?array {
             if($isNew || $typeChange){
                 return [$primaryModel->_id];
             }
-            return $canShare ? ($mapData[$key] ?? null) : null;
+            return ($canShare && !$keepAccess) ? ($mapData[$key] ?? null) : null;
         };
 
         // save global map access. Depends on map "type" --------------------------------------------------------------
@@ -298,7 +307,8 @@ class Map extends AbstractRestController {
                 (int)$mapDefaultConf['private']['max_shared']
             );
         }elseif($map->isCorporation()){
-            if($corporation = $activeCharacter->getCorporation()){
+            // the owner keeps access, also when a SUPER admin from another corp changes the sharing
+            if($corporation = ($map->getOwner() ?? $activeCharacter->getCorporation())){
                 $accessChangeCount = $setMapAccess(
                     $corporation,
                     $getAccessIds($corporation, 'mapCorporations'),
@@ -306,7 +316,7 @@ class Map extends AbstractRestController {
                 );
             }
         }elseif($map->isAlliance()){
-            if($alliance = $activeCharacter->getAlliance()){
+            if($alliance = ($map->getOwner() ?? $activeCharacter->getAlliance())){
                 $accessChangeCount = $setMapAccess(
                     $alliance,
                     $getAccessIds($alliance, 'mapAlliances'),
