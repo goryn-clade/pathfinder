@@ -185,8 +185,12 @@ class Map extends AbstractRestController {
             $map->getById($mapId);
 
             if($map->hasAccess($activeCharacter)){
+                // only the owner (creator, or creator's corp/alliance) may delete -> shared parties may not
                 // check if character has delete right for map type
-                if($activeCharacter->hasMapRight((int)$map->get('typeId', true), 'map_delete')){
+                if(
+                    $map->isOwnedBy($activeCharacter) &&
+                    $activeCharacter->hasMapRight((int)$map->get('typeId', true), 'map_delete')
+                ){
                     $map->setActive(false);
                     $map->save($activeCharacter);
                     $deletedMapIds[] = $mapId;
