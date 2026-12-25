@@ -21,7 +21,11 @@ class SystemGraph extends AbstractRestController {
      */
     public function get(\Base $f3,  array $params): void{
         $requestData = $this->getRequestData($f3);
-        $systemIds = (array)($requestData['systemIds'] ?? []);
+        // skip values that are not positive whole numbers
+        $systemIds = array_values(array_unique(array_map('intval', array_filter(
+            (array)($requestData['systemIds'] ?? []),
+            fn($id) => is_scalar($id) && ctype_digit((string)$id) && (int)$id > 0
+        ))));
         $graphsData = [];
 
         // valid response (data found) should be cached by server + client
