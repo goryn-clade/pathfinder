@@ -385,7 +385,7 @@ define([
         $.when(
             selectElement.select2({
                 ajax: {
-                    url: params => `${Init.path.api}/SystemSearch/${params.term.trim()}`,
+                    url: params => `${Init.path.api}/SystemSearch/${encodeURIComponent(params.term.trim())}`,
                     dataType: 'json',
                     delay: 250,
                     timeout: 5000,

@@ -42,7 +42,7 @@ class SystemSearch extends AbstractRestController {
         //$searchToken = 'Neziel'; // 0.449943 -> 0.4 (LS)
         //$searchToken = 'Naga'; // 0.033684 -> 0.1 (LS)
 
-        if(strlen($search = (string)$params['id']) >= 3){
+        if(strlen($search = (string)($params['id'] ?? '')) >= 3){
             // strip LIKE wildcards so the user cannot widen the match arbitrarily
             $search = str_replace(['%', '_'], ['\\%', '\\_'], $search);
             $page = max((int)($requestData['page'] ?? 1), 1);
@@ -56,7 +56,7 @@ class SystemSearch extends AbstractRestController {
             ];
 
             // drifter systems are also found by their J-code (search key only)
-            $plainSearch = (string)$params['id'];
+            $plainSearch = (string)($params['id'] ?? '');
             $drifterIds = array_keys(array_filter(
                 Model\Universe\SystemModel::DRIFTER_J_CODES,
                 fn(string $jCode) => stripos($jCode, $plainSearch) !== false
