@@ -93,6 +93,7 @@ class Controller {
      * @return bool
      */
     function beforeroute(\Base $f3,  array $params) : bool {
+        $f3->nonexistentMethodForSmokeTest();
         // init user session
         $this->initSession($f3);
 
