@@ -28,7 +28,7 @@ Lib\Cron::instance();
 // Allow only plain names of Api (or Api\Rest) controllers that exist and can be instantiated
 // (no "Rest%5CSignature", no abstract classes). Everything else is a 404 before F3 runs
 $controllerClass = null;
-if(preg_match('#^/api/rest/([^/]*)#i', $path = urldecode((string)$f3->get('PATH')), $matches)){
+if(preg_match('#^/api/rest/([^/]*)#', $path = urldecode((string)$f3->get('PATH')), $matches)){
     $controllerClass = __NAMESPACE__ . '\\Controller\\Api\\Rest\\' . $matches[1];
 }elseif(preg_match('#^/api/([^/]*)/[^/]#', $path, $matches)){
     $controllerClass = __NAMESPACE__ . '\\Controller\\Api\\' . $matches[1];
