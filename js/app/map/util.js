@@ -2071,6 +2071,17 @@ define([
     };
 
     /**
+     * check whether the current character may delete a map or change its sharing (map owner rule)
+     * -> UI hint only, the server checks again. Needs the right from checkRight() as well
+     * @param mapConfig
+     * @returns {boolean}
+     */
+    let isMapOwner = mapConfig => {
+        let ownedMapIds = Util.getObjVal(Util.getCurrentUserData(), 'character.ownedMapIds') || [];
+        return ownedMapIds.includes(Util.getObjVal(mapConfig, 'id'));
+    };
+
+    /**
      *
      * @param options
      * @param maxResults
@@ -2288,6 +2299,7 @@ define([
         initWormholeInfoTooltip: initWormholeInfoTooltip,
         getSystemId: getSystemId,
         checkRight: checkRight,
+        isMapOwner: isMapOwner,
         newSystemPositionBySystem: newSystemPositionBySystem,
         newSystemPositionByCoordinates: newSystemPositionByCoordinates,
         newSystemPositionsByMapOffset: newSystemPositionsByMapOffset,

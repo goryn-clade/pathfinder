@@ -551,6 +551,21 @@ class CharacterModel extends AbstractPathfinderModel {
     }
 
     /**
+     * get the ids of the accessible maps this character may delete or change the sharing of
+     * -> see MapModel::isOwnedBy(). The client uses it to hide options (the server checks again on every request)
+     * @return int[]
+     */
+    public function getOwnedMapIds() : array {
+        $ownedMapIds = [];
+        foreach($this->getMaps() as $map){
+            if($map->isOwnedBy($this)){
+                $ownedMapIds[] = (int)$map->_id;
+            }
+        }
+        return $ownedMapIds;
+    }
+
+    /**
      * get the name of the character role (e.g. 'MEMBER', 'SUPER', 'CORPORATION')
      * @return string|null
      */

@@ -125,7 +125,7 @@ define([
                 let hasRightMapUpdate = MapUtil ? MapUtil.checkRight('map_update', mapData.config) : true;
                 let hasRightMapExport = MapUtil ? MapUtil.checkRight('map_export', mapData.config) : true;
                 let hasRightMapImport = MapUtil ? MapUtil.checkRight('map_import', mapData.config) : true;
-                let hasRightMapShare  = MapUtil ? MapUtil.checkRight('map_share', mapData.config)  : true;
+                let hasRightMapShare  = MapUtil ? MapUtil.checkRight('map_share', mapData.config) && MapUtil.isMapOwner(mapData.config) : true;
 
                 // available map "type" options data
                 // -> for "new" map tab

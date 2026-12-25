@@ -69,6 +69,8 @@ class UserModel extends AbstractPathfinderModel {
         $activeCharacter = $this->getActiveCharacter();
         if($activeCharacter){
             $userData->character = $activeCharacter->getData(true, true);
+            // per character -> not part of the cached character data
+            $userData->character->ownedMapIds = $activeCharacter->getOwnedMapIds();
         }
 
         return $userData;
