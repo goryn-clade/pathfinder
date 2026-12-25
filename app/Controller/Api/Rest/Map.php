@@ -156,6 +156,25 @@ class Map extends AbstractRestController {
                     return;
                 }
 
+                // type change creates a map of the new type -> needs create right and a free slot, as in put()
+                if($newTypeId && $newTypeId !== $typeId){
+                    if(!$activeCharacter->hasMapRight($newTypeId, 'map_create')){
+                        $this->errorRight($f3, 'map_create');
+                        return;
+                    }
+
+                    /**
+                     * @var Pathfinder\MapTypeModel $newMapType
+                     */
+                    $newMapType = Pathfinder\AbstractPathfinderModel::getNew('MapTypeModel');
+                    $newMapType->getById($newTypeId);
+                    if($activeCharacter && !$newMapType->dry() && $activeCharacter->getFreeMapSlots($newMapType->name) < 1){
+                        $f3->set('HALT', true);
+                        $f3->error(403, sprintf(self::ERROR_MAP_COUNT, Config::getMapsDefaultConfig($newMapType->name)['max_count'], $newMapType->name));
+                        return;
+                    }
+                }
+
                 if(!$map = $this->update($map, $requestData, $canShare)){
                     $this->errorOwner($f3);
                     return;
