@@ -19,6 +19,16 @@ class AllianceModel extends AbstractPathfinderModel {
     protected $table = 'alliance';
 
     /**
+     * cache key: executor corporation recently loaded from ESI, %s = alliance id
+     */
+    const CACHE_KEY_EXECUTOR = 'ALLIANCE_EXECUTOR_%s';
+
+    /**
+     * max age (seconds) of the stored executor corporation before ESI is asked again
+     */
+    const EXECUTOR_TTL = 3600;
+
+    /**
      * @var array<string, mixed>
      */
     protected $fieldConf = [
@@ -42,6 +52,11 @@ class AllianceModel extends AbstractPathfinderModel {
             'type' => Schema::DT_BOOL,
             'nullable' => false,
             'default' => 0
+        ],
+        'executorCorporationId' => [
+            'type' => Schema::DT_INT,
+            'nullable' => true,
+            'default' => null
         ],
         'allianceCharacters' => [
             'has-many' => [\Exodus4D\Pathfinder\Model\Pathfinder\CharacterModel::class, 'allianceId']
@@ -158,11 +173,37 @@ class AllianceModel extends AbstractPathfinderModel {
             $allianceData = self::getF3()->ccpClient()->send('getAlliance', $id);
             if(!empty($allianceData) && !isset($allianceData['error'])){
                 $this->copyfrom($allianceData, ['id', 'name', 'ticker']);
+                $this->set('executorCorporationId', ((int)($allianceData['executorCorporationId'] ?? 0)) ?: null);
                 $this->save();
             }
         }
 
         return $loaded;
+    }
+
+    /**
+     * get the id of the alliance's executor corporation (ESI /alliances/{id}/)
+     * -> stored value is refreshed from ESI if it is older than EXECUTOR_TTL
+     * -> ESI error: the stored value is used
+     * @return int|null null: no executor (e.g. closed alliance) or unknown
+     */
+    public function getExecutorCorporationId() : ?int {
+        if(!$this->valid()){
+            return null;
+        }
+
+        $f3 = self::getF3();
+        $cacheKey = sprintf(self::CACHE_KEY_EXECUTOR, $this->_id);
+        if(!$f3->exists($cacheKey)){
+            $allianceData = $f3->ccpClient()->send('getAlliance', (int)$this->_id);
+            if(!empty($allianceData) && !isset($allianceData['error'])){
+                $this->set('executorCorporationId', ((int)($allianceData['executorCorporationId'] ?? 0)) ?: null);
+                $this->save();
+                $f3->set($cacheKey, true, self::EXECUTOR_TTL);
+            }
+        }
+
+        return ((int)$this->get('executorCorporationId')) ?: null;
     }
 
     /**
