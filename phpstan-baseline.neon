@@ -889,7 +889,7 @@ parameters:
 			path: app/Controller/Api/Setup.php
 
 		-
-			message: '#^Parameter \#2 \$args of method Exodus4D\\Pathfinder\\Lib\\Db\\Sql\:\:exec\(\) expects null, array\<string, int\<min, \-1\>\|int\<1, max\>\|string\> given\.$#'
+			message: '#^Parameter \#2 \$args of method Exodus4D\\Pathfinder\\Lib\\Db\\Sql\:\:exec\(\) expects null, array\<string, int\|string\> given\.$#'
 			identifier: argument.type
 			count: 1
 			path: app/Controller/Api/Setup.php
@@ -1873,7 +1873,7 @@ parameters:
 			path: app/Lib/Logging/Handler/AbstractWebhookHandler.php
 
 		-
-			message: '#^Method Exodus4D\\Pathfinder\\Lib\\Logging\\Handler\\DiscordMapWebhookHandler\:\:getPostData\(\) should return array\<string, list\<array\<string, array\<mixed\>\|int\|string\>\>\|string\> but returns array\{embeds\: list\<array\{title\: non\-falsy\-string, description\: string, color\: int, fields\: array\{\}\|array\{0\: array\{name\: ''Level'', value\: non\-falsy\-string, inline\: true\}, 1\?\: array\{name\: ''IP'', value\: non\-falsy\-string, inline\: true\}\}\|array\{array\{name\: ''IP'', value\: non\-falsy\-string, inline\: true\}\}\|list\{0\: array\{name\: ''Path'', value\: non\-falsy\-string, inline\: true\}, 1\?\: array\{name\: ''IP''\|''Level''\|''Tag'', value\: non\-falsy\-string, inline\: true\}, 2\?\: array\{name\: ''IP''\|''Level'', value\: non\-falsy\-string, inline\: true\}, 3\?\: array\{name\: ''IP'', value\: non\-falsy\-string, inline\: true\}\}\|list\{0\: array\{name\: ''Tag'', value\: non\-falsy\-string, inline\: true\}, 1\?\: array\{name\: ''IP''\|''Level'', value\: non\-falsy\-string, inline\: true\}, 2\?\: array\{name\: ''IP'', value\: non\-falsy\-string, inline\: true\}\}, author\?\: array\{name\: non\-falsy\-string, icon_url\: non\-falsy\-string\}, thumbnail\?\: array\{url\: mixed\}\}\>, allowed_mentions\: array\{parse\: array\{\}\}, content\?\: non\-falsy\-string\}\.$#'
+			message: '#^Method Exodus4D\\Pathfinder\\Lib\\Logging\\Handler\\DiscordMapWebhookHandler\:\:getPostData\(\) should return array\<string, list\<array\<string, array\<mixed\>\|int\|string\>\>\|string\> but returns array\{embeds\: list\<array\{title\: non\-falsy\-string, description\: ''''\|non\-falsy\-string, color\: int, fields\: array\{\}\|array\{0\: array\{name\: ''Level'', value\: non\-falsy\-string, inline\: true\}, 1\?\: array\{name\: ''IP'', value\: non\-falsy\-string, inline\: true\}\}\|array\{array\{name\: ''IP'', value\: non\-falsy\-string, inline\: true\}\}\|list\{0\: array\{name\: ''Path'', value\: non\-falsy\-string, inline\: true\}, 1\?\: array\{name\: ''IP''\|''Level''\|''Tag'', value\: non\-falsy\-string, inline\: true\}, 2\?\: array\{name\: ''IP''\|''Level'', value\: non\-falsy\-string, inline\: true\}, 3\?\: array\{name\: ''IP'', value\: non\-falsy\-string, inline\: true\}\}\|list\{0\: array\{name\: ''Tag'', value\: non\-falsy\-string, inline\: true\}, 1\?\: array\{name\: ''IP''\|''Level'', value\: non\-falsy\-string, inline\: true\}, 2\?\: array\{name\: ''IP'', value\: non\-falsy\-string, inline\: true\}\}, author\?\: array\{name\: non\-falsy\-string, icon_url\: non\-falsy\-string\}, thumbnail\?\: array\{url\: mixed\}\}\>, allowed_mentions\: array\{parse\: array\{\}\}\}\|array\{embeds\: non\-empty\-list\<array\{title\: non\-falsy\-string, description\: ''''\|non\-falsy\-string, color\: int, fields\: array\{\}\|array\{0\: array\{name\: ''Level'', value\: non\-falsy\-string, inline\: true\}, 1\?\: array\{name\: ''IP'', value\: non\-falsy\-string, inline\: true\}\}\|array\{array\{name\: ''IP'', value\: non\-falsy\-string, inline\: true\}\}\|list\{0\: array\{name\: ''Path'', value\: non\-falsy\-string, inline\: true\}, 1\?\: array\{name\: ''IP''\|''Level''\|''Tag'', value\: non\-falsy\-string, inline\: true\}, 2\?\: array\{name\: ''IP''\|''Level'', value\: non\-falsy\-string, inline\: true\}, 3\?\: array\{name\: ''IP'', value\: non\-falsy\-string, inline\: true\}\}\|list\{0\: array\{name\: ''Tag'', value\: non\-falsy\-string, inline\: true\}, 1\?\: array\{name\: ''IP''\|''Level'', value\: non\-falsy\-string, inline\: true\}, 2\?\: array\{name\: ''IP'', value\: non\-falsy\-string, inline\: true\}\}, author\?\: array\{name\: non\-falsy\-string, icon_url\: non\-falsy\-string\}, thumbnail\?\: array\{url\: mixed\}\}\>, allowed_mentions\: array\{parse\: array\{\}\}, content\: non\-falsy\-string\}\.$#'
 			identifier: return.type
 			count: 1
 			path: app/Lib/Logging/Handler/DiscordMapWebhookHandler.php
@@ -2023,7 +2023,7 @@ parameters:
 			path: app/Lib/Util.php
 
 		-
-			message: '#^Method Exodus4D\\Pathfinder\\Lib\\Util\:\:arrayFlattenByValue\(\) should return array\<string, mixed\> but returns list\.$#'
+			message: '#^Method Exodus4D\\Pathfinder\\Lib\\Util\:\:arrayFlattenByValue\(\) should return array\<string, mixed\> but returns list\<mixed\>\.$#'
 			identifier: return.type
 			count: 1
 			path: app/Lib/Util.php
