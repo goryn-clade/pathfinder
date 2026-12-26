@@ -25,7 +25,7 @@ jobs:
       # Same PHP minor as ARG PHP_VERSION in pathfinder-containers'
       # pathfinder.Dockerfile. Third-party action: pinned to the commit of tag 2.40.0.
       - name: Set up PHP
-        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: '8.5'
           extensions: curl, ctype, gd, json, mbstring, openssl, pdo, sodium
