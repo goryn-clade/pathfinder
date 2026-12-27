@@ -35,7 +35,7 @@
     }
   ],
   "require": {
-    "php-64bit": ">=8.2",
+    "php-64bit": "8.5.*",
     "ext-pdo": "*",
     "ext-openssl": "*",
     "ext-curl": "*",
