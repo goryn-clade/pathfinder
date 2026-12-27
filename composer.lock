@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "6908548a7d75ebe0605e7942665e2058",
+    "content-hash": "bc81ea0933d76a1bc4403babcceabb3c",
     "packages": [
         {
             "name": "bcosca/fatfree-core",
@@ -2915,7 +2915,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-10-08T21:09:11+00:00"
+            "time": "2026-10-08T21:09:11+00:00",
+            "published-time": "2026-10-08T21:09:23+00:00"
         },
         {
             "name": "phpstan/phpstan-deprecation-rules",
@@ -3119,7 +3120,7 @@
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {
-        "php-64bit": ">=8.2",
+        "php-64bit": "8.5.*",
         "ext-pdo": "*",
         "ext-openssl": "*",
         "ext-curl": "*",
