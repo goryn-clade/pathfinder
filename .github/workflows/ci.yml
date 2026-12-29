@@ -91,3 +91,72 @@ jobs:
             echo "::error::jshint found errors (E codes) above"
             exit 1
           fi
+
+  # Runs the containers repo's smoke test (tests/smoke.sh) against this commit:
+  # the full image is built and started with its database, Redis and WebSocket
+  # server, then checked over HTTP. The check name is "smoke" and can be set as
+  # a required check.
+  #
+  # Nothing here uses a secret, so it works for pull requests from forks too.
+  # The test stack gets dummy secrets from tests/smoke.sh.
+  smoke:
+    name: smoke
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      # The newest containers master, without its submodules: the pathfinder
+      # submodule is replaced by this commit below, so cloning it would waste time.
+      - name: Check out pathfinder-containers
+        uses: actions/checkout@v7
+        with:
+          repository: goryn-clade/pathfinder-containers
+          ref: master
+          path: containers
+          submodules: false
+          persist-credentials: false
+
+      - name: Check out the websocket submodule
+        working-directory: containers
+        run: git submodule update --init websocket
+
+      # This commit (for a pull request, the merge of the PR into master) goes
+      # in the submodule's place. The build copies the files, not the git data.
+      - name: Check out this commit as the pathfinder submodule
+        uses: actions/checkout@v7
+        with:
+          path: containers/pathfinder
+          persist-credentials: false
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      # Build only, loaded into the local Docker for the test. Pushes to master
+      # write the cache; pull requests only read it, so they do not fill the
+      # repository's cache space. The base layers (PHP extensions) come from it.
+      - name: Build pathfinder image
+        uses: docker/build-push-action@v7
+        with:
+          context: containers
+          file: containers/pathfinder.Dockerfile
+          platforms: linux/amd64
+          push: false
+          load: true
+          tags: pf-smoke-pathfinder
+          cache-from: type=gha,scope=smoke-pathfinder
+          cache-to: ${{ github.event_name == 'push' && 'type=gha,mode=max,scope=smoke-pathfinder' || '' }}
+
+      - name: Build pf-websocket image
+        uses: docker/build-push-action@v7
+        with:
+          context: containers
+          file: containers/pf-websocket.Dockerfile
+          platforms: linux/amd64
+          push: false
+          load: true
+          tags: pf-smoke-websocket
+          cache-from: type=gha,scope=smoke-pf-websocket
+          cache-to: ${{ github.event_name == 'push' && 'type=gha,mode=max,scope=smoke-pf-websocket' || '' }}
+
+      - name: Smoke test
+        working-directory: containers
+        run: SMOKE_NO_BUILD=1 tests/smoke.sh
