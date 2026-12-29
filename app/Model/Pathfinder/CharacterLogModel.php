@@ -119,6 +119,26 @@ class CharacterLogModel extends AbstractPathfinderModel {
     ];
 
     /**
+     * cut a ship name to the column size (128 characters), so a long value can not break the SSO login
+     * @param string $name
+     * @return string
+     */
+    protected function truncateShipName(string $name): string{
+        $maxLength = 128;
+        $length = mb_strlen($name);
+        if($length > $maxLength){
+            self::log(sprintf(
+                'shipName cut for character log %d: %d bytes, %d characters',
+                (int)$this->_id,
+                strlen($name),
+                $length
+            ), 'SSO');
+            $name = mb_substr($name, 0, $maxLength);
+        }
+        return $name;
+    }
+
+    /**
      * set log data by associative array
      * @param array<string, mixed> $logData
      */
@@ -136,7 +156,7 @@ class CharacterLogModel extends AbstractPathfinderModel {
             $this->shipTypeId = (int)$logData['ship']['typeId'];
             $this->shipTypeName = $logData['ship']['typeName'];
             $this->shipId = (int)$logData['ship']['id'];
-            $this->shipName = $logData['ship']['name'];
+            $this->shipName = $this->truncateShipName((string)$logData['ship']['name']);
             $this->shipMass = (float)$logData['ship']['mass'];
         }else{
             $this->shipTypeId = null;
