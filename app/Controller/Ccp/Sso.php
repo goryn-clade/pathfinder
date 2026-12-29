@@ -33,10 +33,22 @@ class Sso extends Api\User{
     const SSO_REVOKE_TIMEOUT                        = 3;
 
     /**
-     * SSO endpoints are pre-authentication by definition — skip the Api\User auth guard.
+     * actions the "GET /sso/@action" route may call
+     * -> the route would otherwise reach every public method of this class and its parents
+     */
+    const GET_ACTIONS                               = ['requestauthorization', 'requestadminauthorization', 'callbackauthorization'];
+
+    /**
+     * SSO endpoints are pre-authentication by definition - skip the Api\User auth guard.
+     * Only the actions in GET_ACTIONS answer on "GET /sso/@action", all others are 404.
      */
     #[\Override]
     public function beforeroute(\Base $f3, array $params): bool {
+        // PHP method names are case-insensitive -> compare lowercase
+        if(isset($params['action']) && !in_array(strtolower((string)$params['action']), self::GET_ACTIONS, true)){
+            $f3->error(404);
+            return false;
+        }
         return Controller\Controller::beforeroute($f3, $params);
     }
 
