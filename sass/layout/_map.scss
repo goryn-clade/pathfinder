@@ -28,6 +28,11 @@ $mapBubbleWidth:        30px;
   60% {transform: translateY(-4px);}
 }
 
+@include animation.keyframes(pfSystemRouteHighlight){
+  0%, 100% {box-shadow: 0 0 0 0 rgba(colors.$orange-light, 0);}
+  50% {box-shadow: 0 0 8px 6px colors.$orange-light;}
+}
+
 // map overlay ========================================================================================================
 .pf-map-overlay{
   position: absolute;
@@ -533,6 +538,11 @@ $mapBubbleWidth:        30px;
     @include mixins.box-shadow(colors.$yellow-lighter 0px 0px 8px 0px);
   }
 
+
+  // system highlighted from the "routes" module (see system_route.js)
+  .pf-system-route-highlight{
+    @include mixins.animation(pfSystemRouteHighlight 0.8s 3 ease-in-out);
+  }
 
   // selected system
   .pf-system-selected:not(.pf-map-endpoint-source):not(.pf-map-endpoint-target){

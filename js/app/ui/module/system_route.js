@@ -8,8 +8,9 @@ define([
     'app/util',
     'bootbox',
     'app/map/util',
+    'app/map/scrollbar',
     'module/base'
-], ($, Init, Util, bootbox, MapUtil, BaseModule) => {
+], ($, Init, Util, bootbox, MapUtil, Scrollbar, BaseModule) => {
     'use strict';
 
     let SystemRouteModule = class SystemRouteModule extends BaseModule {
@@ -346,6 +347,11 @@ define([
                             let map = connection._jsPlumb.instance;
                             MapUtil.showConnectionInfo(map, [connection]);
                         }
+                    });
+
+                    // click on "route system" -> highlight that system on the map (if it is on it) ----------------
+                    $(this).on('click', '.' + module._config.routeSystemClass, function(){
+                        module.highlightMapSystem(module._systemData.mapId, $(this).attr('data-name'));
                     });
                 },
                 data: [] // will be added dynamic
@@ -761,7 +767,8 @@ define([
                         icon = 'fas fa-dot-circle';
                     }
 
-                    let system = '<i class="' + icon + ' ' + systemSecClass + '" ';
+                    let system = '<i class="' + [icon, systemSecClass, this._config.routeSystemClass].join(' ') + '" ';
+                    system += 'data-name="' + systemName + '" ';
                     system += 'data-toggle="tooltip" data-placement="bottom" ';
                     system += 'title="' + systemName + ' [' + systemSec + '] "></i>';
                     routeJumpElements.push( system );
@@ -803,6 +810,34 @@ define([
             };
 
             return tableRowData;
+        }
+
+        /**
+         * scroll a system into view on the map and pulse it
+         * -> does nothing if the system is not on the map
+         * @param mapId
+         * @param systemName
+         */
+        highlightMapSystem(mapId, systemName){
+            let map = MapUtil.getMapInstance(mapId);
+            if(!map || !systemName){
+                return;
+            }
+
+            let mapContainer = $(map.getContainer());
+            let system = mapContainer.find('.' + MapUtil.config.systemClass)
+                .filter((i, el) => $(el).data('name') === systemName).first();
+
+            if(system.length){
+                let areaMap = mapContainer.closest('.' + Util.getMapTabContentAreaClass('map'));
+                Scrollbar.scrollToCenter(areaMap, system);
+
+                // restart the animation if it is still running from an earlier click
+                let highlightClass = this._config.mapSystemHighlightClass;
+                system.removeClass(highlightClass);
+                void system[0].offsetWidth;
+                system.addClass(highlightClass).one('animationend', () => system.removeClass(highlightClass));
+            }
         }
 
         /**
@@ -1322,6 +1357,8 @@ define([
         dataTableActionCellClass: 'pf-table-action-cell',                       // class for "action" cells
         dataTableRouteCellClass: 'pf-table-route-cell',                         // class for "route" cells
         dataTableJumpCellClass: 'pf-table-jump-cell',                           // class for "route jump" cells
+        routeSystemClass: 'pf-route-system',                                    // class for system icons in a route
+        mapSystemHighlightClass: 'pf-system-route-highlight',                   // class for highlighted map system (animation)
 
         systemSecurityClassPrefix: 'pf-system-security-',                       // prefix class for system security level (color)
         rallyClass: 'pf-rally',                                                 // class for "rally point" style
