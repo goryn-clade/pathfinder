@@ -12,6 +12,10 @@
         @extend .pf-dialog-icon-button;
       }
 
+      .pf-route-system {
+        cursor: pointer;
+      }
+
       .pf-fake-connection {
         display: none; // toggled by js see .pf-table-jump-cell
         width: 12px;
